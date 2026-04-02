@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../../app.dart';
+import '../../../features/profile/presentation/seller_contact_screen.dart';
+import '../../../services/whatsapp_service.dart';
 
 class ListingDetailScreen extends StatelessWidget {
   const ListingDetailScreen({super.key, required this.listingId});
@@ -20,6 +22,11 @@ class ListingDetailScreen extends StatelessWidget {
           animation: listings,
           builder: (context, _) {
             final current = listings.byId(listing.id);
+            final seller = listings.sellerById(current.sellerId);
+            final whatsappAllowed =
+                WhatsAppService.isWhatsAppAllowed(current.contactPreference) &&
+                    seller != null;
+
             return ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -76,6 +83,40 @@ class ListingDetailScreen extends StatelessWidget {
                   label: Text(
                     current.isFavorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة',
                   ),
+                ),
+                const SizedBox(height: 10),
+                if (whatsappAllowed)
+                  FilledButton.icon(
+                    onPressed: () async {
+                      final ok = await WhatsAppService.openSellerWhatsApp(
+                        phone: seller.phone,
+                        listingTitle: current.title,
+                      );
+                      if (!context.mounted || ok) {
+                        return;
+                      }
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('تعذر فتح واتساب على هذا الجهاز')),
+                      );
+                    },
+                    icon: const Icon(Icons.chat),
+                    label: const Text('راسل عبر واتساب'),
+                  )
+                else
+                  const ListTile(
+                    leading: Icon(Icons.info_outline),
+                    title: Text('واتساب غير متاح لهذا الإعلان'),
+                    subtitle: Text('تفضيل التواصل الحالي لا يسمح بواتساب.'),
+                  ),
+                OutlinedButton(
+                  onPressed: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => SellerContactScreen(listingId: current.id),
+                      ),
+                    );
+                  },
+                  child: const Text('عرض تواصل البائع'),
                 ),
               ],
             );
