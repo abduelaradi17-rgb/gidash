@@ -1,0 +1,66 @@
+import 'package:flutter/material.dart';
+
+import 'core/localization/app_localization.dart';
+import 'core/routing/app_routes.dart';
+import 'core/theme/app_theme.dart';
+import 'data/repositories/auth_repository.dart';
+import 'data/repositories/listing_repository.dart';
+import 'features/auth/presentation/auth_screen.dart';
+import 'features/shell/presentation/main_shell_screen.dart';
+
+class GidashScope extends InheritedNotifier<AuthRepository> {
+  const GidashScope({
+    super.key,
+    required AuthRepository auth,
+    required this.listings,
+    required super.child,
+  }) : super(notifier: auth);
+
+  final ListingRepository listings;
+
+  static GidashScope of(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<GidashScope>();
+    assert(scope != null, 'GidashScope not found in context');
+    return scope!;
+  }
+
+  AuthRepository get auth => notifier!;
+}
+
+class GidashApp extends StatefulWidget {
+  const GidashApp({super.key});
+
+  @override
+  State<GidashApp> createState() => _GidashAppState();
+}
+
+class _GidashAppState extends State<GidashApp> {
+  final _authRepository = AuthRepository();
+  final _listingRepository = ListingRepository();
+
+  @override
+  Widget build(BuildContext context) {
+    return GidashScope(
+      auth: _authRepository,
+      listings: _listingRepository,
+      child: MaterialApp(
+        debugShowCheckedModeBanner: false,
+        locale: const Locale('ar'),
+        onGenerateTitle: (context) => AppLocalization.of(context).appName,
+        theme: AppTheme.light,
+        routes: {
+          AppRoutes.auth: (_) => const AuthScreen(),
+          AppRoutes.home: (_) => const MainShellScreen(),
+        },
+        home: AnimatedBuilder(
+          animation: _authRepository,
+          builder: (context, _) {
+            return _authRepository.isAuthenticated
+                ? const MainShellScreen()
+                : const AuthScreen();
+          },
+        ),
+      ),
+    );
+  }
+}

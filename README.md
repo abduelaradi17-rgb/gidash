@@ -1,0 +1,68 @@
+# Gidash MVP (Libya Marketplace)
+
+## 1) Product restatement (brief)
+Gidash is an Arabic-first mobile marketplace for Libya, initially focused on **Tripoli** and **Benghazi**. Buyers browse listings, save favorites, and contact sellers via WhatsApp. Sellers can create and manage listings and expose a shop profile. Admins have a basic moderation/operations view.
+
+## 2) Proposed architecture
+- **Client:** Flutter app (Android/iOS), RTL-ready, Arabic-first UI.
+- **State management:** lightweight `ChangeNotifier` + `InheritedNotifier` for MVP speed.
+- **Navigation:** named routes (`Navigator`) with feature-first screens.
+- **Backend (planned):** Supabase/Firebase style BaaS for auth, listings, favorites, and profiles.
+- **Media storage (planned):** object storage bucket for listing images.
+- **Admin (planned):** simple web/admin panel later, backed by same data model.
+
+### Architecture layers
+1. `core/` — theme, localization, app shell, constants.
+2. `features/` — auth, home feed, listing, favorites, profile.
+3. `data/` — models + repositories (mock now, remote later).
+4. `services/` — integrations (WhatsApp launcher, auth provider, storage).
+
+## 3) Folder structure
+```
+lib/
+  main.dart
+  src/
+    app.dart
+    core/
+      routing/app_routes.dart
+      theme/app_theme.dart
+      localization/app_localization.dart
+    data/
+      models/
+        city.dart
+        user.dart
+        listing.dart
+      repositories/
+        auth_repository.dart
+        listing_repository.dart
+    features/
+      auth/presentation/auth_screen.dart
+      home/presentation/home_feed_screen.dart
+      common/widgets/gidash_bottom_nav.dart
+    services/
+      whatsapp_service.dart
+```
+
+## 4) Data models (MVP)
+- **User**
+  - `id`, `displayName`, `phoneNumber`, `city`, `isSeller`, `avatarUrl`
+- **Listing**
+  - `id`, `title`, `description`, `price`, `city`, `category`, `imageUrls`, `sellerId`, `createdAt`, `isFavorite`
+- **ShopProfile** (phase 2+)
+  - `id`, `ownerId`, `shopName`, `bio`, `logoUrl`, `rating`
+- **Favorite**
+  - `id`, `userId`, `listingId`, `createdAt`
+
+## 5) Milestones
+1. **Milestone 1 (implemented now):** project foundation, Arabic/RTL setup, app shell, mock auth, and basic home feed.
+2. Milestone 2: listing creation flow + my listings.
+3. Milestone 3: listing detail + favorites + WhatsApp contact.
+4. Milestone 4: seller/shop profile.
+5. Milestone 5: basic admin plan + moderation queues.
+
+## Milestone 1 scope delivered
+- Flutter project skeleton files.
+- Arabic-first app theme and localization helper.
+- RTL-friendly app wrapper.
+- Mock auth flow (phone + OTP placeholder).
+- Home feed showing Tripoli/Benghazi sample listings.
