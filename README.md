@@ -90,3 +90,37 @@ flutter run \
   --dart-define=SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co \
   --dart-define=SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
 ```
+
+
+## Supabase security (Milestone 8)
+- Apply `backend/supabase/schema.sql`
+- Apply `backend/supabase/seed.sql`
+- Apply `backend/supabase/rls_policies.sql`
+- Ensure app users authenticate with Supabase before write operations.
+- Map app identity directly to Supabase session identity:
+  - `users.id = auth.uid()::text`
+  - `listings.seller_id = auth.uid()::text` for owner-created listings
+  - `favorites.user_id = auth.uid()::text` for self-only favorites
+- Never allow role escalation from client writes:
+  - client upserts only `buyer`/`seller`
+  - `admin` should be assigned only through privileged backend tooling
+- Keep RLS enabled on user-owned tables (`users`, `seller_profiles`, `listings`, `favorites`, `reports`).
+- Validate unauthorized handling in app flows (actions should fail safely when session user != record owner).
+
+
+## Supabase privileged admin functions (Milestone 9)
+Deploy Edge Functions for admin-only actions:
+- `supabase/functions/admin-summary`
+- `supabase/functions/admin-set-featured`
+- `supabase/functions/admin-moderate-report`
+
+Security behavior:
+- Flutter client calls these functions with user JWT only (no service-role in app).
+- Each function validates authenticated caller and verifies `users.role = 'admin'`.
+- Privileged mutations/aggregations run server-side with service-role key only.
+- Unauthorized requests return safe `401/403` responses.
+
+Required function secrets:
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY` (server-side only, never in Flutter client)

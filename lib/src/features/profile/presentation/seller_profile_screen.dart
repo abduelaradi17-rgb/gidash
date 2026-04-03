@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app.dart';
+import '../../../core/theme/gidash_brand.dart';
 import '../../../features/common/widgets/listing_card.dart';
 import '../../../features/listing/presentation/listing_detail_screen.dart';
 import '../../../services/whatsapp_service.dart';
@@ -52,6 +53,7 @@ class SellerProfileScreen extends StatelessWidget {
                 Container(
                   height: seller.isBusiness ? 140 : 90,
                   color: Colors.grey.shade300,
+                  color: GidashBrand.primaryPurple.withOpacity(0.14),
                   alignment: Alignment.center,
                   child: Text(seller.isBusiness
                       ? (seller.coverImagePlaceholder ?? 'cover_placeholder')
@@ -66,6 +68,10 @@ class SellerProfileScreen extends StatelessWidget {
                 Text('نوع الحساب: ${seller.accountType.arabicName}'),
                 Text('المدينة: ${seller.city.arabicName}'),
                 Text('الهاتف: ${seller.phone}'),
+                Text('نوع الحساب: ${seller.accountType.arabicName}', style: Theme.of(context).textTheme.bodyMedium),
+                Text('المدينة: ${seller.city.arabicName}'),
+                Text('الهاتف: ${seller.phone}'),
+                const SizedBox(height: 2),
                 Text('واتساب: ${seller.whatsAppNumber}'),
                 if (seller.isBusiness) ...[
                   const SizedBox(height: 8),
@@ -99,6 +105,7 @@ class SellerProfileScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 Text(
                   'إعلانات البائع',
+                  seller.isBusiness ? 'إعلانات المتجر' : 'إعلانات البائع',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),

@@ -58,6 +58,9 @@ class _GidashAppState extends State<GidashApp> {
       backend: _backendClient.backend,
       listingRepository: _listingRepository,
     ).hydrateInitialData();
+    ).hydrateInitialData().catchError((error) {
+      debugPrint('Initial backend sync failed: $error');
+    });
   }
 
   @override

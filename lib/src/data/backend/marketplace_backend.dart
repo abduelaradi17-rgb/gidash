@@ -20,6 +20,11 @@ abstract class MarketplaceBackend {
 
   Future<AdminSummary> getAdminSummary();
   Future<void> setListingFeatured(String listingId, {required bool featured});
+  Future<void> moderateReport({
+    required String reportId,
+    required String status,
+    String? note,
+  });
 
   Future<void> upsertUser(UserModel user);
   Future<void> createListing(Listing listing);

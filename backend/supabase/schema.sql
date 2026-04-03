@@ -1,11 +1,13 @@
 -- Gidash MVP schema foundation (Milestone 6)
 
 create table if not exists users (
+  -- Must match Supabase auth.users.id (auth.uid()).
   id text primary key,
   display_name text not null,
   phone_number text not null unique,
   city_id text not null,
   role text not null check (role in ('buyer', 'seller', 'admin')),
+  role text not null default 'buyer' check (role in ('buyer', 'seller', 'admin')),
   created_at timestamptz not null default now()
 );
 

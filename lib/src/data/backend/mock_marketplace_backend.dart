@@ -109,6 +109,15 @@ class MockMarketplaceBackend implements MarketplaceBackend {
   }
 
   @override
+  Future<void> moderateReport({
+    required String reportId,
+    required String status,
+    String? note,
+  }) async {
+    // Scaffold in mock mode only.
+  }
+
+  @override
   Future<void> upsertUser(UserModel user) async {
     // Mock mode: auth repository remains source of truth.
   }

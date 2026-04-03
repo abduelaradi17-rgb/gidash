@@ -25,6 +25,9 @@ class MyListingsScreen extends StatelessWidget {
           final mine = listingsRepo.myListings(userId);
           if (mine.isEmpty) {
             return const Center(child: Text('ليس لديك إعلانات بعد'));
+            return const Center(
+              child: Text('ليس لديك إعلانات بعد\nاضغط + لإضافة أول إعلان', textAlign: TextAlign.center),
+            );
           }
 
           return ListView.builder(

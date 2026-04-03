@@ -158,6 +158,13 @@ class ListingRepository extends ChangeNotifier {
         listingId: listing.id,
         isFavorite: listing.isFavorite,
       );
+      _backend
+          ?.setFavorite(
+            userId: userId,
+            listingId: listing.id,
+            isFavorite: listing.isFavorite,
+          )
+          .catchError((error) => debugPrint('setFavorite sync failed: $error'));
     }
   }
 
@@ -194,5 +201,8 @@ class ListingRepository extends ChangeNotifier {
     _listings.add(listing);
     notifyListeners();
     _backend?.createListing(listing);
+    _backend
+        ?.createListing(listing)
+        .catchError((error) => debugPrint('createListing sync failed: $error'));
   }
 }

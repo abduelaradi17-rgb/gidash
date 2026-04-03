@@ -19,6 +19,9 @@ class FavoritesScreen extends StatelessWidget {
           final favorites = listingsRepo.favorites();
           if (favorites.isEmpty) {
             return const Center(child: Text('لا توجد عناصر في المفضلة بعد'));
+            return const Center(
+              child: Text('لا توجد عناصر في المفضلة بعد\nابدأ بحفظ الإعلانات التي تعجبك', textAlign: TextAlign.center),
+            );
           }
 
           return ListView.builder(

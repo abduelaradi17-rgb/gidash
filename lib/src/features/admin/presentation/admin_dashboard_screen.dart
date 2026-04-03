@@ -37,6 +37,43 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     });
   }
 
+  Future<void> _featureFirstListing() async {
+    final scope = GidashScope.of(context);
+    final backend = scope.backendClient.backend;
+    final allListings = scope.listings.all();
+    if (allListings.isEmpty) {
+      return;
+    }
+    final listing = allListings.first;
+    try {
+      await backend.setListingFeatured(listing.id, featured: true);
+      await _load();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+    }
+  }
+
+  Future<void> _closeFirstReport() async {
+    final backend = GidashScope.of(context).backendClient.backend;
+    try {
+      final reports = await backend.getReports();
+      if (reports.isEmpty) {
+        return;
+      }
+      final report = reports.first;
+      await backend.moderateReport(
+        reportId: report.id,
+        status: 'closed',
+        note: 'Closed from admin dashboard scaffold',
+      );
+      await _load();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Directionality(
@@ -64,6 +101,18 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     leading: Icon(Icons.flag),
                     title: Text('متابعة البلاغات'),
                     subtitle: Text('هيكل فقط في Milestone 6'),
+                  const Text('إجراءات إدارية عبر وظائف خلفية (privileged):'),
+                  const SizedBox(height: 8),
+                  FilledButton.icon(
+                    onPressed: _featureFirstListing,
+                    icon: const Icon(Icons.star),
+                    label: const Text('تمييز أول إعلان (تجريبي)'),
+                  ),
+                  const SizedBox(height: 8),
+                  FilledButton.icon(
+                    onPressed: _closeFirstReport,
+                    icon: const Icon(Icons.gavel),
+                    label: const Text('إغلاق أول بلاغ (تجريبي)'),
                   ),
                 ],
               ),

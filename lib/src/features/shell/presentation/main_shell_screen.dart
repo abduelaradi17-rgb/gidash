@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app.dart';
+import '../../../core/theme/gidash_brand.dart';
 import '../../../features/admin/presentation/admin_dashboard_screen.dart';
 import '../../../features/common/widgets/gidash_bottom_nav.dart';
 import '../../../features/favorites/presentation/favorites_screen.dart';
@@ -40,6 +41,27 @@ class _MainShellScreenState extends State<MainShellScreen> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(_titles[_index]),
+          title: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.asset(
+                  'assets/branding/gidash_icon.jpeg',
+                  height: 26,
+                  width: 26,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Container(
+                    height: 26,
+                    width: 26,
+                    color: GidashBrand.primaryPurple,
+                    child: const Icon(Icons.store, size: 16, color: Colors.white),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(_titles[_index]),
+            ],
+          ),
           actions: [
             if (GidashScope.of(context).auth.currentUser?.role.name == 'admin')
               IconButton(

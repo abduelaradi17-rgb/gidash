@@ -95,11 +95,14 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(title: const Text('إنشاء إعلان')),
+        appBar: AppBar(title: const Text('إنشاء إعلان جديد')),
         body: Form(
           key: _formKey,
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              Text('أضف إعلانك بطريقة بسيطة وواضحة', style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(height: 14),
               GidashTextFormField(
                 label: 'العنوان',
                 controller: _titleController,
@@ -213,6 +216,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
               ),
               const SizedBox(height: 16),
               const Text('الصور (محاكاة محلية)', style: TextStyle(fontWeight: FontWeight.bold)),
+              Text('الصور (محاكاة محلية)', style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -223,6 +227,12 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                       width: 80,
                       height: 80,
                       color: Colors.grey.shade300,
+                      width: 86,
+                      height: 86,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade300,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                       alignment: Alignment.center,
                       child: Text(image, textAlign: TextAlign.center),
                     ),
@@ -233,6 +243,12 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                       width: 80,
                       height: 80,
                       color: Colors.grey.shade200,
+                      width: 86,
+                      height: 86,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade200,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                       child: const Icon(Icons.add_a_photo_outlined),
                     ),
                   ),
