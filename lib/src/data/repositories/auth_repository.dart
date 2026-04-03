@@ -35,8 +35,8 @@ class AuthRepository extends ChangeNotifier {
           displayName: 'مستخدم جديد',
           phoneNumber: phone,
           city: City.tripoli,
-          role: UserRole.seller,
-          isSeller: true,
+          role: UserRole.buyer,
+          isSeller: false,
         );
       } else {
         await Future<void>.delayed(const Duration(milliseconds: 500));
@@ -45,8 +45,8 @@ class AuthRepository extends ChangeNotifier {
           displayName: 'مستخدم جديد',
           phoneNumber: phone,
           city: City.tripoli,
-          role: UserRole.seller,
-          isSeller: true,
+          role: UserRole.buyer,
+          isSeller: false,
         );
       }
 

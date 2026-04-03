@@ -35,7 +35,7 @@ class SupabaseMarketplaceBackend implements MarketplaceBackend {
           )
           .toList();
     } on PostgrestException catch (e) {
-      throw BackendException('فشل تحميل المستخدمين: ${e.message}');
+      throw _mapPostgrestException('فشل تحميل المستخدمين', e);
     }
   }
 
@@ -68,7 +68,7 @@ class SupabaseMarketplaceBackend implements MarketplaceBackend {
         );
       }).toList();
     } on PostgrestException catch (e) {
-      throw BackendException('فشل تحميل ملفات البائعين: ${e.message}');
+      throw _mapPostgrestException('فشل تحميل ملفات البائعين', e);
     }
   }
 
@@ -98,7 +98,7 @@ class SupabaseMarketplaceBackend implements MarketplaceBackend {
           )
           .toList();
     } on PostgrestException catch (e) {
-      throw BackendException('فشل تحميل الإعلانات: ${e.message}');
+      throw _mapPostgrestException('فشل تحميل الإعلانات', e);
     }
   }
 
@@ -123,7 +123,7 @@ class SupabaseMarketplaceBackend implements MarketplaceBackend {
           )
           .toList();
     } on PostgrestException catch (e) {
-      throw BackendException('فشل تحميل المفضلة: ${e.message}');
+      throw _mapPostgrestException('فشل تحميل المفضلة', e);
     }
   }
 
@@ -145,7 +145,7 @@ class SupabaseMarketplaceBackend implements MarketplaceBackend {
           )
           .toList();
     } on PostgrestException catch (e) {
-      throw BackendException('فشل تحميل البلاغات: ${e.message}');
+      throw _mapPostgrestException('فشل تحميل البلاغات', e);
     }
   }
 
@@ -169,7 +169,7 @@ class SupabaseMarketplaceBackend implements MarketplaceBackend {
         );
       }).toList();
     } on PostgrestException catch (e) {
-      throw BackendException('فشل تحميل التصنيفات: ${e.message}');
+      throw _mapPostgrestException('فشل تحميل التصنيفات', e);
     }
   }
 
@@ -187,7 +187,7 @@ class SupabaseMarketplaceBackend implements MarketplaceBackend {
           )
           .toList();
     } on PostgrestException catch (e) {
-      throw BackendException('فشل تحميل المدن: ${e.message}');
+      throw _mapPostgrestException('فشل تحميل المدن', e);
     }
   }
 
@@ -207,7 +207,7 @@ class SupabaseMarketplaceBackend implements MarketplaceBackend {
           )
           .toList();
     } on PostgrestException catch (e) {
-      throw BackendException('فشل تحميل الإعلانات المميزة: ${e.message}');
+      throw _mapPostgrestException('فشل تحميل الإعلانات المميزة', e);
     }
   }
 
@@ -224,7 +224,7 @@ class SupabaseMarketplaceBackend implements MarketplaceBackend {
         totalFeatured: data['total_featured'] as int? ?? 0,
       );
     } on FunctionException catch (e) {
-      throw BackendException('فشل تحميل ملخص الإدارة: ${e.details ?? e.reasonPhrase}');
+      throw _mapFunctionException('فشل تحميل ملخص الإدارة', e);
     }
   }
 
@@ -240,7 +240,7 @@ class SupabaseMarketplaceBackend implements MarketplaceBackend {
         },
       );
     } on FunctionException catch (e) {
-      throw BackendException('فشل تحديث التمييز: ${e.details ?? e.reasonPhrase}');
+      throw _mapFunctionException('فشل تحديث التمييز', e);
     }
   }
 
@@ -261,7 +261,7 @@ class SupabaseMarketplaceBackend implements MarketplaceBackend {
         },
       );
     } on FunctionException catch (e) {
-      throw BackendException('فشل تحديث البلاغ: ${e.details ?? e.reasonPhrase}');
+      throw _mapFunctionException('فشل تحديث البلاغ', e);
     }
   }
 
@@ -275,10 +275,12 @@ class SupabaseMarketplaceBackend implements MarketplaceBackend {
         'display_name': user.displayName,
         'phone_number': user.phoneNumber,
         'city_id': user.city.name,
-        'role': user.role.name,
+        // Never trust client role assignment for security-sensitive fields.
+        // Role is assigned server-side (default buyer) and elevated by admins only.
+        'role': user.role == UserRole.admin ? UserRole.buyer.name : user.role.name,
       });
     } on PostgrestException catch (e) {
-      throw BackendException('فشل حفظ المستخدم: ${e.message}');
+      throw _mapPostgrestException('فشل حفظ المستخدم', e);
     }
   }
 
@@ -305,7 +307,7 @@ class SupabaseMarketplaceBackend implements MarketplaceBackend {
         'contact_preference': listing.contactPreference.name,
       });
     } on PostgrestException catch (e) {
-      throw BackendException('فشل إنشاء الإعلان: ${e.message}');
+      throw _mapPostgrestException('فشل إنشاء الإعلان', e);
     }
   }
 
@@ -334,7 +336,7 @@ class SupabaseMarketplaceBackend implements MarketplaceBackend {
             .eq('listing_id', listingId);
       }
     } on PostgrestException catch (e) {
-      throw BackendException('فشل تحديث المفضلة: ${e.message}');
+      throw _mapPostgrestException('فشل تحديث المفضلة', e);
     }
   }
 
@@ -354,6 +356,24 @@ class SupabaseMarketplaceBackend implements MarketplaceBackend {
     if (rows.isEmpty || rows.first['role'] != 'admin') {
       throw const BackendUnauthorizedException('يتطلب صلاحية المدير');
     }
+  }
+
+  BackendException _mapPostgrestException(String context, PostgrestException e) {
+    final status = e.code ?? '';
+    if (status == '42501' || status == '401' || status == '403') {
+      return const BackendUnauthorizedException();
+    }
+    return BackendException('$context: ${e.message}');
+  }
+
+  BackendException _mapFunctionException(String context, FunctionException e) {
+    final details = e.details?.toString() ?? '';
+    final reason = e.reasonPhrase ?? '';
+    final message = '$details $reason'.toLowerCase();
+    if (message.contains('unauthorized') || message.contains('forbidden')) {
+      return const BackendUnauthorizedException();
+    }
+    return BackendException('$context: ${e.details ?? e.reasonPhrase}');
   }
 
   UserRole _mapRole(String value) {

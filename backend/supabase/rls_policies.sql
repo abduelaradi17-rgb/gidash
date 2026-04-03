@@ -1,6 +1,18 @@
 -- Milestone 8/9 security hardening (RLS-oriented)
 -- Assumes `users.id` stores Supabase auth uid text.
 
+create or replace function is_admin(_uid text)
+returns boolean
+language sql
+stable
+as $$
+  select exists (
+    select 1
+    from users
+    where id = _uid and role = 'admin'
+  );
+$$;
+
 alter table users enable row level security;
 alter table seller_profiles enable row level security;
 alter table listings enable row level security;
@@ -29,24 +41,42 @@ create policy if not exists "users select own row"
 on users for select using (id = auth.uid()::text);
 
 create policy if not exists "users upsert own row"
-on users for insert with check (id = auth.uid()::text);
+on users for insert with check (
+  id = auth.uid()::text
+  and role in ('buyer', 'seller')
+);
 
 create policy if not exists "users update own row"
-on users for update using (id = auth.uid()::text) with check (id = auth.uid()::text);
+on users for update using (id = auth.uid()::text) with check (
+  id = auth.uid()::text
+  and role in ('buyer', 'seller')
+);
 
 -- Seller profiles: owners can edit, everyone can read
 create policy if not exists "seller profiles readable"
 on seller_profiles for select using (true);
 
 create policy if not exists "seller profile owner insert"
-on seller_profiles for insert with check (user_id = auth.uid()::text);
+on seller_profiles for insert with check (
+  user_id = auth.uid()::text
+  and exists (
+    select 1 from users u
+    where u.id = auth.uid()::text
+  )
+);
 
 create policy if not exists "seller profile owner update"
 on seller_profiles for update using (user_id = auth.uid()::text) with check (user_id = auth.uid()::text);
 
 -- Listings: only owner write
 create policy if not exists "listing owner insert"
-on listings for insert with check (seller_id = auth.uid()::text);
+on listings for insert with check (
+  seller_id = auth.uid()::text
+  and exists (
+    select 1 from users u
+    where u.id = auth.uid()::text
+  )
+);
 
 create policy if not exists "listing owner update"
 on listings for update using (seller_id = auth.uid()::text) with check (seller_id = auth.uid()::text);
@@ -71,10 +101,7 @@ on reports for insert with check (reporter_user_id = auth.uid()::text);
 create policy if not exists "reports read self or admin"
 on reports for select using (
   reporter_user_id = auth.uid()::text
-  or exists (
-    select 1 from users u
-    where u.id = auth.uid()::text and u.role = 'admin'
-  )
+  or is_admin(auth.uid()::text)
 );
 
 -- Featured listings: read by all. Writes handled by server-side privileged functions only.
