@@ -1,13 +1,19 @@
 import 'package:flutter/foundation.dart';
 
+import '../backend/marketplace_backend.dart';
 import '../models/city.dart';
 import '../models/user.dart';
 
 class AuthRepository extends ChangeNotifier {
   UserModel? _currentUser;
+  MarketplaceBackend? _backend;
 
   UserModel? get currentUser => _currentUser;
   bool get isAuthenticated => _currentUser != null;
+
+  void attachBackend(MarketplaceBackend backend) {
+    _backend = backend;
+  }
 
   Future<void> loginWithPhone({
     required String phone,
@@ -23,6 +29,10 @@ class AuthRepository extends ChangeNotifier {
       isSeller: true,
     );
     notifyListeners();
+    final user = _currentUser;
+    if (user != null) {
+      await _backend?.upsertUser(user);
+    }
   }
 
   void logout() {

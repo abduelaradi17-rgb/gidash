@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../backend/marketplace_backend.dart';
 import '../models/city.dart';
 import '../models/listing.dart';
 import '../models/seller_contact.dart';
@@ -8,8 +9,18 @@ class ListingRepository extends ChangeNotifier {
   ListingRepository();
 
   int _idCounter = 100;
+  MarketplaceBackend? _backend;
+  String? Function()? _currentUserIdProvider;
 
-  final Map<String, SellerContact> _sellers = const {
+  void attachBackend({
+    required MarketplaceBackend backend,
+    required String? Function() currentUserIdProvider,
+  }) {
+    _backend = backend;
+    _currentUserIdProvider = currentUserIdProvider;
+  }
+
+  Map<String, SellerContact> _sellers = const {
     'u_1': SellerContact(
       id: 'u_1',
       displayName: 'أحمد سالم',
@@ -42,7 +53,7 @@ class ListingRepository extends ChangeNotifier {
     ),
   };
 
-  final List<Listing> _listings = [
+  List<Listing> _listings = [
     Listing(
       id: 'l_1',
       title: 'هاتف مستعمل بحالة ممتازة',
@@ -102,6 +113,15 @@ class ListingRepository extends ChangeNotifier {
     ),
   ];
 
+  void replaceFromBackend({
+    required List<Listing> listings,
+    required List<SellerContact> sellers,
+  }) {
+    _listings = listings;
+    _sellers = {for (final seller in sellers) seller.id: seller};
+    notifyListeners();
+  }
+
   List<Listing> all() {
     final items = [..._listings];
     items.sort((a, b) => b.createdAt.compareTo(a.createdAt));
@@ -130,6 +150,15 @@ class ListingRepository extends ChangeNotifier {
     final listing = byId(listingId);
     listing.isFavorite = !listing.isFavorite;
     notifyListeners();
+
+    final userId = _currentUserIdProvider?.call();
+    if (userId != null) {
+      _backend?.setFavorite(
+        userId: userId,
+        listingId: listing.id,
+        isFavorite: listing.isFavorite,
+      );
+    }
   }
 
   void createListing({
@@ -164,5 +193,6 @@ class ListingRepository extends ChangeNotifier {
     );
     _listings.add(listing);
     notifyListeners();
+    _backend?.createListing(listing);
   }
 }

@@ -74,3 +74,19 @@ lib/
 - **Image-based search through WhatsApp (future):** support searching by sending product photos (planned for a later phase).
 
 > Note: This AI WhatsApp commerce layer is roadmap-only for now and is **not implemented** in the current MVP milestones.
+
+
+## Supabase runtime (Milestone 7)
+Use these dart defines to enable Supabase backend instead of mock mode:
+- `--dart-define=USE_SUPABASE=true`
+- `--dart-define=SUPABASE_URL=...`
+- `--dart-define=SUPABASE_ANON_KEY=...`
+
+
+Example run command:
+```bash
+flutter run \
+  --dart-define=USE_SUPABASE=true \
+  --dart-define=SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co \
+  --dart-define=SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
+```

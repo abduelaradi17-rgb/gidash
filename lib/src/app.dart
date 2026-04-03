@@ -6,6 +6,7 @@ import 'core/theme/app_theme.dart';
 import 'data/backend/backend_client.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/listing_repository.dart';
+import 'data/services/backend_sync_service.dart';
 import 'features/auth/presentation/auth_screen.dart';
 import 'features/shell/presentation/main_shell_screen.dart';
 
@@ -44,6 +45,20 @@ class _GidashAppState extends State<GidashApp> {
     authRepository: _authRepository,
     listingRepository: _listingRepository,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    _authRepository.attachBackend(_backendClient.backend);
+    _listingRepository.attachBackend(
+      backend: _backendClient.backend,
+      currentUserIdProvider: () => _authRepository.currentUser?.id,
+    );
+    BackendSyncService(
+      backend: _backendClient.backend,
+      listingRepository: _listingRepository,
+    ).hydrateInitialData();
+  }
 
   @override
   Widget build(BuildContext context) {

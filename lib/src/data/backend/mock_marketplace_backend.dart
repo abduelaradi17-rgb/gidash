@@ -107,4 +107,23 @@ class MockMarketplaceBackend implements MarketplaceBackend {
       );
     }
   }
+
+  @override
+  Future<void> upsertUser(UserModel user) async {
+    // Mock mode: auth repository remains source of truth.
+  }
+
+  @override
+  Future<void> createListing(Listing listing) async {
+    // ListingRepository already updates local state in mock mode.
+  }
+
+  @override
+  Future<void> setFavorite({
+    required String userId,
+    required String listingId,
+    required bool isFavorite,
+  }) async {
+    // ListingRepository already updates local state in mock mode.
+  }
 }
