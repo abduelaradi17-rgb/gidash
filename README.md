@@ -114,6 +114,12 @@ Deploy Edge Functions for admin-only actions:
 - `supabase/functions/admin-set-featured`
 - `supabase/functions/admin-moderate-report`
 
+Security behavior:
+- Flutter client calls these functions with user JWT only (no service-role in app).
+- Each function validates authenticated caller and verifies `users.role = 'admin'`.
+- Privileged mutations/aggregations run server-side with service-role key only.
+- Unauthorized requests return safe `401/403` responses.
+
 Required function secrets:
 - `SUPABASE_URL`
 - `SUPABASE_ANON_KEY`

@@ -213,7 +213,6 @@ class SupabaseMarketplaceBackend implements MarketplaceBackend {
 
   @override
   Future<AdminSummary> getAdminSummary() async {
-    await _ensureAdminRole();
     try {
       final response = await _client.functions.invoke('admin-summary');
       final data = response.data as Map<String, dynamic>? ?? {};
@@ -230,7 +229,6 @@ class SupabaseMarketplaceBackend implements MarketplaceBackend {
 
   @override
   Future<void> setListingFeatured(String listingId, {required bool featured}) async {
-    await _ensureAdminRole();
     try {
       await _client.functions.invoke(
         'admin-set-featured',
@@ -250,7 +248,6 @@ class SupabaseMarketplaceBackend implements MarketplaceBackend {
     required String status,
     String? note,
   }) async {
-    await _ensureAdminRole();
     try {
       await _client.functions.invoke(
         'admin-moderate-report',
@@ -346,16 +343,6 @@ class SupabaseMarketplaceBackend implements MarketplaceBackend {
       throw const BackendUnauthorizedException('يرجى تسجيل الدخول أولاً');
     }
     return user.id;
-  }
-
-
-
-  Future<void> _ensureAdminRole() async {
-    final userId = _requireUserId();
-    final rows = await _client.from('users').select('role').eq('id', userId).limit(1);
-    if (rows.isEmpty || rows.first['role'] != 'admin') {
-      throw const BackendUnauthorizedException('يتطلب صلاحية المدير');
-    }
   }
 
   BackendException _mapPostgrestException(String context, PostgrestException e) {
