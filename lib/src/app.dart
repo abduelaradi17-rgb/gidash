@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'core/localization/app_localization.dart';
 import 'core/routing/app_routes.dart';
 import 'core/theme/app_theme.dart';
+import 'data/backend/backend_client.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/listing_repository.dart';
 import 'features/auth/presentation/auth_screen.dart';
@@ -13,10 +14,12 @@ class GidashScope extends InheritedNotifier<AuthRepository> {
     super.key,
     required AuthRepository auth,
     required this.listings,
+    required this.backendClient,
     required super.child,
   }) : super(notifier: auth);
 
   final ListingRepository listings;
+  final BackendClient backendClient;
 
   static GidashScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<GidashScope>();
@@ -37,12 +40,17 @@ class GidashApp extends StatefulWidget {
 class _GidashAppState extends State<GidashApp> {
   final _authRepository = AuthRepository();
   final _listingRepository = ListingRepository();
+  late final BackendClient _backendClient = BackendClient(
+    authRepository: _authRepository,
+    listingRepository: _listingRepository,
+  );
 
   @override
   Widget build(BuildContext context) {
     return GidashScope(
       auth: _authRepository,
       listings: _listingRepository,
+      backendClient: _backendClient,
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         locale: const Locale('ar'),

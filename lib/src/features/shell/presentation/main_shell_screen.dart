@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../app.dart';
+import '../../../features/admin/presentation/admin_dashboard_screen.dart';
 import '../../../features/common/widgets/gidash_bottom_nav.dart';
 import '../../../features/favorites/presentation/favorites_screen.dart';
 import '../../../features/home/presentation/home_feed_screen.dart';
@@ -36,7 +38,20 @@ class _MainShellScreenState extends State<MainShellScreen> {
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
-        appBar: AppBar(title: Text(_titles[_index])),
+        appBar: AppBar(
+          title: Text(_titles[_index]),
+          actions: [
+            if (GidashScope.of(context).auth.currentUser?.role.name == 'admin')
+              IconButton(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const AdminDashboardScreen()),
+                  );
+                },
+                icon: const Icon(Icons.admin_panel_settings),
+              ),
+          ],
+        ),
         body: IndexedStack(index: _index, children: _screens),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () {

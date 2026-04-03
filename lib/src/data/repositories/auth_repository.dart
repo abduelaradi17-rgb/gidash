@@ -19,6 +19,7 @@ class AuthRepository extends ChangeNotifier {
       displayName: 'مستخدم جديد',
       phoneNumber: phone,
       city: City.tripoli,
+      role: UserRole.admin,
       isSeller: true,
     );
     notifyListeners();

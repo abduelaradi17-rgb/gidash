@@ -112,6 +112,8 @@ class ListingRepository extends ChangeNotifier {
 
   SellerContact? sellerById(String sellerId) => _sellers[sellerId];
 
+  List<SellerContact> allSellers() => _sellers.values.toList(growable: false);
+
   List<Listing> listingsBySeller(String sellerId) {
     final items = _listings.where((item) => item.sellerId == sellerId).toList();
     items.sort((a, b) => b.createdAt.compareTo(a.createdAt));
