@@ -66,3 +66,11 @@ lib/
 - RTL-friendly app wrapper.
 - Mock auth flow (phone + OTP placeholder).
 - Home feed showing Tripoli/Benghazi sample listings.
+
+
+## Future roadmap (AI WhatsApp commerce layer)
+- **Seller listing through WhatsApp (future):** allow sellers to publish/edit listings using guided WhatsApp conversations.
+- **Buyer search through WhatsApp (future):** let buyers search marketplace inventory via natural-language WhatsApp messages.
+- **Image-based search through WhatsApp (future):** support searching by sending product photos (planned for a later phase).
+
+> Note: This AI WhatsApp commerce layer is roadmap-only for now and is **not implemented** in the current MVP milestones.

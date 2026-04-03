@@ -10,9 +10,36 @@ class ListingRepository extends ChangeNotifier {
   int _idCounter = 100;
 
   final Map<String, SellerContact> _sellers = const {
-    'u_1': SellerContact(id: 'u_1', displayName: 'متجر طرابلس', phone: '218911111111'),
-    'u_2': SellerContact(id: 'u_2', displayName: 'معرض بنغازي', phone: '218922222222'),
-    'u_3': SellerContact(id: 'u_3', displayName: 'بائع مستقل', phone: '218933333333'),
+    'u_1': SellerContact(
+      id: 'u_1',
+      displayName: 'أحمد سالم',
+      phone: '218911111111',
+      whatsAppNumber: '218911111111',
+      city: City.tripoli,
+      accountType: SellerAccountType.individual,
+      profileImagePlaceholder: 'profile_u1',
+    ),
+    'u_2': SellerContact(
+      id: 'u_2',
+      displayName: 'معرض بنغازي',
+      phone: '218922222222',
+      whatsAppNumber: '218922222222',
+      city: City.benghazi,
+      accountType: SellerAccountType.business,
+      profileImagePlaceholder: 'profile_u2',
+      shopName: 'معرض بنغازي للأثاث',
+      shopDescription: 'بيع أثاث منزلي ومكتبي بحالة ممتازة.',
+      coverImagePlaceholder: 'cover_u2',
+    ),
+    'u_3': SellerContact(
+      id: 'u_3',
+      displayName: 'بائع مستقل',
+      phone: '218933333333',
+      whatsAppNumber: '218933333333',
+      city: City.benghazi,
+      accountType: SellerAccountType.individual,
+      profileImagePlaceholder: 'profile_u3',
+    ),
   };
 
   final List<Listing> _listings = [
@@ -84,6 +111,12 @@ class ListingRepository extends ChangeNotifier {
   Listing byId(String id) => _listings.firstWhere((item) => item.id == id);
 
   SellerContact? sellerById(String sellerId) => _sellers[sellerId];
+
+  List<Listing> listingsBySeller(String sellerId) {
+    final items = _listings.where((item) => item.sellerId == sellerId).toList();
+    items.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return items;
+  }
 
   List<Listing> favorites() =>
       _listings.where((item) => item.isFavorite).toList(growable: false);

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../app.dart';
-import '../../../features/profile/presentation/seller_contact_screen.dart';
+import '../../../features/profile/presentation/seller_profile_screen.dart';
 import '../../../services/whatsapp_service.dart';
 
 class ListingDetailScreen extends StatelessWidget {
@@ -112,11 +112,11 @@ class ListingDetailScreen extends StatelessWidget {
                   onPressed: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (_) => SellerContactScreen(listingId: current.id),
+                        builder: (_) => SellerProfileScreen(sellerId: current.sellerId, referenceListingId: current.id),
                       ),
                     );
                   },
-                  child: const Text('عرض تواصل البائع'),
+                  child: const Text('عرض ملف البائع/المتجر'),
                 ),
               ],
             );
